@@ -1,0 +1,81 @@
+-- Tri Hub Script
+-- Đặt LocalScript này vào StarterPlayerScripts
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local VirtualUser = game:GetService("VirtualUser")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local mouse = player:GetMouse()
+
+-- Trạng thái các chức năng
+local AntiAFK_Enabled = false
+local ClickTP_Enabled = false
+local BlackScreen_Enabled = false
+
+------------------------------------------------
+-- 1. ANTI AFK
+------------------------------------------------
+player.Idled:Connect(function()
+	if AntiAFK_Enabled then
+		VirtualUser:CaptureController()
+		VirtualUser:ClickButton2(Vector2.new())
+	end
+end)
+
+------------------------------------------------
+-- 2. CLICK TO TELEPORT
+------------------------------------------------
+local holdTime = 0.6
+local holding = false
+
+mouse.Button1Down:Connect(function()
+	if ClickTP_Enabled then
+		holding = true
+		local start = tick()
+		while holding and tick() - start < holdTime do
+			RunService.Heartbeat:Wait()
+		end
+		if holding then
+			-- Teleport đến vị trí click
+			if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+				local hrp = player.Character.HumanoidRootPart
+				local targetPos = mouse.Hit.p + Vector3.new(0, 3, 0)
+				hrp.CFrame = CFrame.new(targetPos)
+			end
+		end
+	end
+end)
+
+mouse.Button1Up:Connect(function()
+	holding = false
+end)
+
+------------------------------------------------
+-- 3. BLACK SCREEN
+------------------------------------------------
+local screenGui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+screenGui.IgnoreGuiInset = true
+screenGui.ResetOnSpawn = false
+
+local blackFrame = Instance.new("Frame", screenGui)
+blackFrame.Size = UDim2.new(1,0,1,0)
+blackFrame.BackgroundColor3 = Color3.new(0,0,0)
+blackFrame.Visible = false
+
+------------------------------------------------
+-- 4. GIAO DIỆN HUB
+------------------------------------------------
+local ScreenGui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+ScreenGui.ResetOnSpawn = false
+
+local frame = Instance.new("Frame", ScreenGui)
+frame.Size = UDim2.new(0, 200, 0, 180)
+frame.Position = UDim2.new(0.05, 0, 0.2, 0)
+frame.BackgroundColor3 = Color3.fromRGB(255, 170, 200)
+frame.Active = true
+frame.Draggable = true
+
+local title = Instance.new("TextLabel", frame)
+title.Text = "
